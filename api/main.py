@@ -3,6 +3,7 @@ import logging
 import os
 from typing import Annotated
 
+from fastapi import FastAPI, HTTPException, Query
 import pika
 import psycopg
 from fastapi import FastAPI, HTTPException
@@ -96,3 +97,12 @@ def get_prediction(prediction_id: int):
         raise HTTPException(status_code=404, detail="Заявка не найдена")
 
     return result
+
+
+@app.get("/predictions")
+def list_predictions(limit: int = Query(default=100, ge=1, le=1000)):
+    with open_db() as db:
+        return db.execute(
+            "SELECT * FROM predictions ORDER BY id DESC LIMIT %s",
+            (limit,),
+        ).fetchall()
