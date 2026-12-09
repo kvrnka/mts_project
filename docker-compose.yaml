@@ -60,6 +60,21 @@ services:
       timeout: 3s
       retries: 10
 
+  worker:
+    build: ./moonboard-service
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGDATABASE: moonboard
+      PGUSER: moonboard
+      PGPASSWORD: ${POSTGRES_PASSWORD:-moonboard_local}
+      RABBITMQ_URL: "amqp://moonboard:moonboard_local@rabbitmq:5672/%2F"
+    depends_on:
+      db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
 volumes:
   postgres_data:
   rabbitmq_data:
