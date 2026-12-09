@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: moonboard
+      POSTGRES_USER: moonboard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-moonboard_local}
+
+    volumes:
+      # хранение записей
+      - postgres_data:/var/lib/postgresql/data
+
+      # создание таблицы при первом запуске
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-predictions.sql:ro
+
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "moonboard", "-d", "moonboard"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  rabbitmq:
+    image: rabbitmq:4-management
+    hostname: rabbitmq
+
+    environment:
+      RABBITMQ_DEFAULT_USER: moonboard
+      RABBITMQ_DEFAULT_PASS: moonboard_local
+
+    ports:
+      - "127.0.0.1:15672:15672"
+
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  postgres_data:
+  rabbitmq_data:
