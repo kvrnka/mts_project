@@ -10,6 +10,10 @@ STATUS_NAMES = {"queued": "В очереди", "done": "Готово", "failed":
 
 st.set_page_config(page_title="MoonBoard", layout="wide")
 st.title("Оценка трасс MoonBoard 2019")
+
+# кнопка открывает документацию api в новой вкладке
+st.link_button("Документация API (Swagger)", "http://localhost:8000/docs")
+
 st.caption("Вводи зацепки через пробел или запятую, например J3 E4.")
 
 
